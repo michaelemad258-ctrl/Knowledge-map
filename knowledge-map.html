@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Knowledge Map</title>
+<style>
+:root{--bg:#e8f0ff;--card:#fff;--ink:#0b1e45;--blue:#1657d9;--on:#fff;--gold:#8a6400;--line:#b8ccf5;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#081433;--card:#10245a;--ink:#e6eeff;--blue:#3b7bff;--gold:#ffd25a;--line:#2a4690;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
+main{max-width:600px;margin:auto;padding:14px}h1{margin:4px 0 12px}h3{margin:14px 0 6px}
+button{font:inherit;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}
+.b{background:var(--blue);color:var(--on);border-color:var(--blue)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g button{min-height:84px;font-weight:700}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.l{display:block;width:100%;text-align:right;margin:6px 0}.done{border-color:var(--gold);color:var(--gold)}
+input,textarea{width:100%;font:inherit;padding:8px;margin:4px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:90px}.code{direction:ltr;font-family:monospace}
+</style></head><body><main id="app"></main>
+<script>
+var S={done:{},note:{},gym:[],pts:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('km')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('km',JSON.stringify(S))}catch(e){alert('الحفظ مش شغال في المتصفح ده')}}
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function page(t,h,back){$('app').innerHTML=(back?'<button onclick="'+back+'">رجوع</button>':'')+'<h1>'+t+'</h1>'+h;scrollTo(0,0)}
+function btn(t,f,c){return'<button class="'+(c||'')+'" onclick="'+f+'">'+t+'</button>'}
+
+/* كل مجال: [الاسم, [[عنوان, شرح, تطبيق]]] */
+var F=[
+['🎨 رسم',[
+['شكل العين','العين كرة جوه تجويف. ارسم دايرة خفيفة الأول، وبعدها الجفون تلف حواليها. الجفن العلوي أعلى نقطة فيه ناحية الأنف، والسفلي أوطى نقطة ناحية الطرف.','ارسم 5 عيون بدايرة تحت كل واحدة.'],
+['نسب الوش','خط العين تقريباً في نص الرأس. المسافة بين العينين قد عين. آخر الأنف في نص المسافة بين العين والدقن.','ارسم 3 وشوش بالخطوط دي.'],
+['الظل','حدد مصدر نور واحد. المناطق: نور، نص ظل، ظل أساسي، انعكاس، وظل واقع على الأرض.','ظلل كورة بخمس درجات.']]],
+['💻 برمجة',[
+['المتغيرات','المتغير اسم بيشيل قيمة: let age = 20; وتطبعها بـ print(age).','اكتب في المعمل متغيرين واطبع مجموعهم.'],
+['الشروط','if بتنفذ لو الشرط صح و else لو غلط.\nif (n % 2 == 0) print("even"); else print("odd");','اعمل برنامج يقول الرقم زوجي ولا فردي.'],
+['التكرار','for (let i=1; i<=10; i++) print(i);','اطبع جدول ضرب 7.']]],
+['🎬 مونتاج Alight Motion',[
+['مشروع جديد','اختار المقاس (9:16 للريلز) و30 إطار. من + ضيف صورة أو فيديو، وقص الطبقة من أطرافها.','اعمل فيديو 10 ثواني من 3 صور.'],
+['Keyframes','الـ keyframe بيحفظ قيمة في لحظة معينة. حط واحد للمكان في الأول، وحرك المؤشر وغيّر المكان، فالتطبيق يعمل الحركة بينهم.','حرّك كلمة من بره الشاشة لنصها.'],
+['Easing','منحنى السرعة بيخلي الحركة تبدأ أو تقف بنعومة بدل سرعة ثابتة.','كرر التمرين اللي فات بـ ease out وقارن.']]],
+['♟️ شطرنج',[
+['الشوكة Fork','قطعة واحدة بتهاجم قطعتين في نفس الوقت، والحصان مشهور بيها.','دور على شوكة في ماتش أو في تطبيق Chess اللي عندك.'],
+['التثبيت Pin','قطعة ماتقدرش أو مش حكيم تتحرك لأن وراها قطعة أغلى.','اعمل تثبيت بالفيل في ماتش.']]],
+['🧠 علم نفس',[
+['تفسير السلوك','سلوك واحد ممكن ليه أسباب كتير. بنميل نفسر غلط غيرنا بشخصيته وغلطنا بالظروف (خطأ العزو الأساسي).','افتكر موقف اتضايقت فيه واكتب 3 تفسيرات تانية.'],
+['الانحياز التأكيدي','بنلاحظ اللي يأيد رأينا ونطنش اللي يعارضه.','اختار رأي ليك واكتب أقوى دليل ضده.']]],
+['📖 فلسفة',[
+['الحجة','الحجة مقدمات ونتيجة. صحيحة منطقياً لو النتيجة لازمة من المقدمات، وسليمة لو كمان المقدمات حقيقية.','اكتب حجة من مقدمتين، وحاول تهاجم كل مقدمة.'],
+['الوجودية: البداية','كيركجور ركز على اختيار الفرد وإيمانه. سارتر لخص اتجاهه الملحد في إن الوجود يسبق الماهية: الإنسان بيوجد الأول ويشكل نفسه باختياراته. وفيه وجوديين مؤمنين.','رواية «الغريب» لكامو قريبة من الأفكار دي (هو نفسه رفض لقب وجودي). ناقش: هل اختياراتك بس هي اللي بتعرّفك؟']]],
+['✝️ لاهوت',[
+['إزاي تقرا نص','اسأل: مين كتب؟ لمين؟ نوعه إيه؟ إيه اللي قبله وبعده؟ وبعدين: المعنى وقتها وتطبيقه دلوقتي.','طبق الأسئلة على مثل السامري الصالح (لوقا 10).'],
+['الدفاع بمحبة','1 بطرس 3: 15 بتدعو للاستعداد للإجابة بوداعة. افهم الاعتراض وقوله بأمانة قبل ما ترد.','اكتب اعتراض سمعته بأقوى صورة وبعدين رد.']]],
+['🔬 علوم',[['المنهج العلمي','ملاحظة، فرضية، تجربة تغير فيها عامل واحد، نتيجة، مراجعة.','جرب: هل السكر بيدوب أسرع في مية دافية؟']]],
+['💰 بيزنس',[['الربح','الربح = الإيراد ناقص كل التكاليف. المبيعات الكتير مش معناها مكسب.','احسب ربح مشروع تخيلي: 20 قطعة.']]],
+['🗣️ تواصل',[['الاستماع','عيد كلام اللي قدامك بطريقتك واسأله فهمتك صح؟ قبل ما ترد.','جربها في حوار النهارده.']]]
+];
+function home(){page('Knowledge Map','<div class="g">'+F.map(function(f,i){return btn(f[0]+'<br><small>'+f[1].filter(function(l,j){return S.done[i+'-'+j]}).length+' / '+f[1].length+'</small>','field('+i+')')}).join('')+btn('🌍 لغات','lang()')+btn('🤸 كاليستانيكس','cali()')+btn('🏋️ Gym Plan','gym()')+btn('⭐ Life','life()')+btn('🥇 GOLD','gold()','done')+btn('💾 نسخة احتياطية','backup()')+'</div>')}
+function field(i){page(F[i][0],F[i][1].map(function(l,j){return btn((j+1)+'. '+l[0],'lesson('+i+','+j+')','l '+(S.done[i+'-'+j]?'done':''))}).join(''),'home()')}
+function lesson(i,j){var l=F[i][1][j],k=i+'-'+j,lab=i==1;
+page(l[0],'<div class="c"><h3>اتعلم</h3>'+esc(l[1]).replace(/\n/g,'<br>')+'</div><div class="c"><h3>طبّق</h3>'+esc(l[2])+'</div><h3>'+(lab?'معمل الأكواد (JavaScript)':'اصنع: ملاحظاتك وشغلك')+'</h3><textarea id="n" class="'+(lab?'code':'')+'">'+esc(S.note[k]||'')+'</textarea>'+(lab?btn('شغّل الكود','run()')+'<pre id="out" class="c code"></pre>':'')+btn('خلصت الدرس','finish('+i+','+j+')','b'),'field('+i+')');
+$('n').oninput=function(){S.note[k]=this.value;save()}}
+function run(){var o=[];try{new Function('print',$('n').value)(function(x){o.push(x)})}catch(e){o.push('Error: '+e.message)}$('out').textContent=o.join('\n')}
+function finish(i,j){S.done[i+'-'+j]=1;save();field(i)}
+
+var W='ich:أنا,du:أنت,er:هو,sie:هي,wir:نحن,ja:نعم,nein:لا,bitte:من فضلك,danke:شكراً,hallo:أهلاً,tschüss:سلام,das Wasser:المية,das Brot:العيش,das Haus:البيت,der Tag:اليوم,die Nacht:الليل,gut:كويس,schlecht:وحش,groß:كبير,klein:صغير';
+function lang(){page('ألماني: المستوى 1','<p>أول 20 كلمة. دوس على الكلمة تشوف معناها.</p><div class="g">'+W.split(',').map(function(w){var p=w.split(':');return'<button onclick="this.textContent=this.textContent==\''+p[0]+'\'?\''+p[1]+'\':\''+p[0]+'\'">'+p[0]+'</button>'}).join('')+'</div>','home()')}
+
+var K=[['Handstand','متوسط','وقوف على الإيدين والجسم مستقيم.','تحمل معصم وكتف، وPlank كويس','Pike hold ← وقوف وبطنك للحيطة ← رفع رجل ← توازن حر'],
+['Muscle-up','متقدم','شد على العقلة وتعدي فوقها وتزق.','عقلة قوية (حوالي 8 أو أكتر) وDips','عقلة لحد الصدر ← Negative muscle-up ← بمساعدة أستك ← كاملة'],
+['Front Lever','متقدم','جسم أفقي تحت العقلة ووشك لفوق.','عقلة وCore قويين','Tuck ← Advanced tuck ← رجل واحدة ← Straddle ← كامل'],
+['Back Lever','متقدم','جسم أفقي ووشك للأرض على العقلة أو الحلق.','مرونة كتف وكوع متعود','German hang ← Tuck ← Straddle ← كامل'],
+['Planche','صعب جداً','جسم أفقي على إيديك بس.','كتف ومعصم أقوياء','Planche lean ← Tuck ← Advanced tuck ← Straddle ← كامل'],
+['Human Flag','صعب جداً','جسم أفقي ماسك في عمود.','كتف وجنب أقوياء','تعليق مائل ← Tuck flag ← Straddle ← كامل'],
+['Victorian Cross','نخبة','ثبات أفقي على الحلق والدراعين جنب الجسم، من أصعب الحركات.','سنين تدريب وإتقان Front Lever وغيره','مع مدرب متخصص بس']];
+function cali(){page('مكتبة الحركات',K.map(function(m,i){return btn(m[0]+' · '+m[1],'move('+i+')','l')}).join(''),'home()')}
+function move(i){var m=K[i];page(m[0],'<div class="c">'+m[2]+'<h3>المطلوب قبلها</h3>'+m[3]+'<h3>التدرج</h3>'+m[4]+'</div><div class="c">سخّن كويس، ولو حسيت بألم في مفصل وقف.</div>','cali()')}
+
+function gym(){page('متابعة الجيم','<input id="x" placeholder="التمرين"><input id="w" type="number" placeholder="الوزن كجم"><input id="r" type="number" placeholder="العدات">'+btn('سجّل المجموعة','addSet()','b')+'<div class="c">لما توصل لأعلى العدات المستهدفة بأداء سليم، زود الوزن زيادة صغيرة.</div>'+S.gym.slice(-30).reverse().map(function(g){return'<div class="c">'+esc(g.x)+': '+g.w+' كجم × '+g.r+' <small>'+g.d+'</small></div>'}).join(''),'home()')}
+function addSet(){if(!$('x').value||!$('r').value)return;S.gym.push({x:$('x').value,w:+$('w').value,r:+$('r').value,d:new Date().toLocaleDateString('ar-EG')});save();gym()}
+
+var P={'تمرين':15,'أكل مظبوط':10,'نوم وريكفري':12,'وزن أعلى أو عدة زيادة':20,'صلاة':10,'قداس':20,'كتاب مقدس':10,'درس اتعلمته':10,'وقت مع ناس بتحبهم':10,'وقت هدوء للنفس':10};
+function today(){return new Date().toDateString()}
+function life(){var d=S.pts[today()]||{},sum=0,all=0;for(var k in S.pts)for(var a in S.pts[k])all+=P[a]||0;for(var b in d)sum+=P[b]||0;
+page('Life Progression','<div class="c"><b>النهارده: '+sum+' — الإجمالي: '+all+'</b><br><small>النقط بتقيس التزامك، مش قيمتك ولا قربك من ربنا.</small></div>'+Object.keys(P).map(function(a,i){return btn((d[a]?'✓ ':'')+a+' (+'+P[a]+')','tick('+i+')','l '+(d[a]?'done':''))}).join('')+'<h3>رضاك ومزاجك النهارده</h3><textarea id="m">'+esc(S.note[today()]||'')+'</textarea>','home()');$('m').oninput=function(){S.note[today()]=this.value;save()}}
+function tick(i){var a=Object.keys(P)[i],d=S.pts[today()]||(S.pts[today()]={});if(d[a])delete d[a];else d[a]=1;save();life()}
+
+var G=[['Power Stone','Physical Dominance','تدرب قوة 3 مرات وسجل تقدمك'],['Mind Stone','Mental Mastery','25 دقيقة تركيز من غير موبايل'],['Soul Stone','Spiritual Mastery','صلاة وتأمل بانتظام'],['Time Stone','Temporal Mastery','خطط يومك وراجعه'],['Space Stone','Speed','تمارين سرعة ورشاقة بعد تسخين'],['Reality Stone','Physics','افهم قانون فيزيائي وطبقه على موقف'],['Magic','Illusionism','اتعلم خدعة ورق وقدمها'],['Chakra','Mind Battery','اعرف إيه بيشحن طاقتك وإيه بيفضيها'],['Angel','Holiness','عمل خير في الخفا'],['Matter Manipulation','Chemistry','افهم تفاعل بيحصل في مطبخك'],['Cosmic Energy Manipulation','Emotional Control','سمّي شعورك وخد نفس قبل ما ترد'],['Powerful','Human Excellence','اختار أضعف مهارة وطورها أسبوع'],['Multiverse Ruler','Worldbuilding & Sovereignty','ابني عالم خيالي بقوانينه، وتحكم في قراراتك']];
+var ST=['Identity','Foundation','Development','Mastery','Evolution'];
+function gold(){page('GOLD',G.map(function(g,i){return btn((i+1)+'. '+g[0]+'<br><small>'+g[1]+' · '+ST[S.note['g'+i]||0]+'</small>','entity('+i+')','l done')}).join(''),'home()')}
+function entity(i){var g=G[i],s=S.note['g'+i]||0;page(g[0],'<div class="c"><h3>الهوية</h3>'+g[1]+'<h3>تطويرك</h3>'+g[2]+'<h3>مرحلتك</h3>'+ST[s]+' ('+(s+1)+' من 5)</div>'+btn(s<4?'انقل للمرحلة التالية':'ابدأ من الأول','up('+i+')','b'),'gold()')}
+function up(i){S.note['g'+i]=((S.note['g'+i]||0)+1)%5;save();entity(i)}
+
+function backup(){page('نسخة احتياطية','<p>انسخ النص ده واحفظه. عشان ترجع تقدمك الزقه هنا ودوس استرجاع.</p><textarea id="bk" class="code">'+esc(JSON.stringify(S))+'</textarea>'+btn('استرجاع','restore()','b'),'home()')}
+function restore(){try{var o=JSON.parse($('bk').value);if(!o.done||!o.gym)throw 0;S=o;save();home()}catch(e){alert('النص ده مش نسخة سليمة')}}
+home();
+</script></body></html>

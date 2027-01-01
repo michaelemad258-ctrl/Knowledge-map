@@ -56,37 +56,166 @@ function home(){page('Knowledge Map','<div class="g">'+F.map(function(f,i){retur
 function field(i){page(F[i][0],F[i][1].map(function(l,j){return btn((j+1)+'. '+l[0],'lesson('+i+','+j+')','l '+(S.done[i+'-'+j]?'done':''))}).join(''),'home()')}
 function lesson(i,j){var l=F[i][1][j],k=i+'-'+j,lab=i==1;
 page(l[0],'<div class="c"><h3>اتعلم</h3>'+esc(l[1]).replace(/\n/g,'<br>')+'</div><div class="c"><h3>طبّق</h3>'+esc(l[2])+'</div><h3>'+(lab?'معمل الأكواد (JavaScript)':'اصنع: ملاحظاتك وشغلك')+'</h3><textarea id="n" class="'+(lab?'code':'')+'">'+esc(S.note[k]||'')+'</textarea>'+(lab?btn('شغّل الكود','run()')+'<pre id="out" class="c code"></pre>':'')+btn('خلصت الدرس','finish('+i+','+j+')','b'),'field('+i+')');
-$('n').oninput=function(){S.note[k]=this.value;save()}}
+$('n').oninput=function(){S.note[k]=this.value;save()};if(i==0)pad()}
+function pad(){var c=document.createElement('canvas');c.width=c.height=600;c.style.cssText='width:100%;background:#fff;border-radius:10px;touch-action:none';var x=c.getContext('2d'),on=0;x.lineWidth=4;x.lineCap='round';
+function p(e){var r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]}
+c.onpointerdown=function(e){on=1;x.beginPath();x.moveTo.apply(x,p(e))};c.onpointermove=function(e){if(on){x.lineTo.apply(x,p(e));x.stroke()}};c.onpointerup=c.onpointercancel=function(){on=0};
+var b=document.createElement('button');b.textContent='امسح الرسمة';b.onclick=function(){x.clearRect(0,0,600,600)};$('app').append(c,b)}
 function run(){var o=[];try{new Function('print',$('n').value)(function(x){o.push(x)})}catch(e){o.push('Error: '+e.message)}$('out').textContent=o.join('\n')}
 function finish(i,j){S.done[i+'-'+j]=1;save();field(i)}
 
-var W='ich:أنا,du:أنت,er:هو,sie:هي,wir:نحن,ja:نعم,nein:لا,bitte:من فضلك,danke:شكراً,hallo:أهلاً,tschüss:سلام,das Wasser:المية,das Brot:العيش,das Haus:البيت,der Tag:اليوم,die Nacht:الليل,gut:كويس,schlecht:وحش,groß:كبير,klein:صغير';
-function lang(){page('ألماني: المستوى 1','<p>أول 20 كلمة. دوس على الكلمة تشوف معناها.</p><div class="g">'+W.split(',').map(function(w){var p=w.split(':');return'<button onclick="this.textContent=this.textContent==\''+p[0]+'\'?\''+p[1]+'\':\''+p[0]+'\'">'+p[0]+'</button>'}).join('')+'</div>','home()')}
+var X=`
+خطوط وأشكال|أي شكل معقد يتبسط لدواير ومكعبات وأسطوانات.|ارسم 5 حاجات من أوضتك بالأشكال دي.
+الأنف|كورة للطرف وكورتين للفتحات ومستطيل مايل للعظمة.|ارسم 5 أنوف.
+الفم|خط التقاء الشفايف أهم خط، والشفة العلوية غالبًا أغمق.|ارسم 5 أفواه.
+الإيد|ابدأ بالكف كمربع، وبعدين الصوابع أسطوانات.|ارسم إيدك 3 مرات.
+المنظور|الخطوط المتوازية البعيدة بتتقابل في نقطة على خط الأفق.|ارسم أوضة بنقطة تلاشي واحدة.
+#
+المصفوفات|قايمة قيم: let a=[5,9,2]; وأولها a[0].|اطبع مجموع المصفوفة.
+الكائنات|let p={name:"Mina",age:20}; وتقرا p.name|اعمل كائن لكتاب واطبعه.
+حل المشكلات|اكتب المدخل والمخرج والخطوات قبل الكود.|اطبع أكبر رقم في قايمة.
+مشروع: آلة حاسبة|دالة تاخد رقمين وعملية.|غطي الأربع عمليات ومنع القسمة على صفر.
+#
+الصوت|الموسيقى متغطيش على الكلام، وقص على الإيقاع.|ظبط 5 قصات على البيت.
+النصوص|خط واضح وتباين عالي ووقت كفاية للقراءة.|اعمل عنوان متحرك.
+Masks|القناع بيظهر جزء من الطبقة بس.|اعمل كلمة تظهر تدريجيًا.
+مشروع: ريلز|خطاف في أول ثانيتين، وبعدين المحتوى، وبعدين النهاية.|اعمل فيديو 20 ثانية وصدّره.
+#
+المبادئ|سيطر على المركز، طلّع قطعك، وأمّن الملك.|طبقها في 3 ماتشات.
+الهجوم المكشوف|قطعة تتحرك فتفتح هجوم قطعة وراها.|دور عليه في ماتشاتك.
+مات الصف الأخير|ملك محبوس ورا عساكره ورخ أو وزير يوصله.|افتح مهرب لملكك في ماتش.
+#
+العادات|إشارة ثم فعل ثم مكافأة.|حلل عادة عندك بالتلاتة.
+الذاكرة|الاستدعاء من غير ما تبص والمراجعة المتباعدة أقوى من إعادة القراية.|سمّع درس امبارح.
+#
+المغالطات|زي مهاجمة الشخص بدل فكرته، أو رجل القش.|لاقي مثال لكل واحدة.
+الرواقية|ركز على اللي في إيدك زي أحكامك وأفعالك.|قسم مشكلة: في إيدي ومش في إيدي.
+أخلاق|النفعية بتبص للنتايج، وكانط للواجب، وأرسطو للفضيلة.|حل موقف بالتلات طرق.
+#
+أنواع الأسفار|ناموس وتاريخ وشعر ونبوة وأناجيل ورسايل، وكل نوع له طريقة قراية.|صنف 5 أسفار.
+قانون الإيمان|اقراه جملة جملة واعرف كل جملة بتقول إيه عن الله.|اشرح أول جملة بكلامك.
+#
+الطاقة|مبتفناش، بتتحول من صورة لصورة.|تتبع تحولات الطاقة في المروحة.
+الخلية|وحدة الحياة، والحمض النووي فيه التعليمات.|ارسم خلية وسمّي 3 أجزاء.
+#
+العميل|حدد مين بيشتري وإيه مشكلته قبل المنتج.|اسأل 5 أشخاص.
+التسعير|السعر يغطي التكلفة ويناسب القيمة عند العميل.|سعّر منتج واحسب نقطة التعادل.
+#
+رسالة أنا|قول: أنا حسيت بكذا لما حصل كذا، بدل الاتهام.|صيغ شكوى بالطريقة دي.
+الإقناع|افهم اهتمام التاني الأول وبعدين اربط فكرتك بيه.|أقنع صاحبك بفيلم.`;
+X.trim().split('\n#\n').forEach(function(g,i){g.split('\n').forEach(function(l){F[i][1].push(l.split('|'))})});
+var W='ich:أنا,du:أنت,er:هو,sie:هي,wir:نحن,ja:نعم,nein:لا,bitte:من فضلك,danke:شكراً,hallo:أهلاً,tschüss:سلام,das Wasser:المية,das Brot:العيش,das Haus:البيت,der Tag:اليوم,die Nacht:الليل,gut:كويس,schlecht:وحش,groß:كبير,klein:صغير,eins:واحد,zwei:اتنين,drei:تلاتة,heute:النهارده,morgen:بكرة,die Mutter:الأم,der Vater:الأب,der Bruder:الأخ,die Schwester:الأخت,der Freund:الصاحب,essen:ياكل,trinken:يشرب,gehen:يمشي,kommen:ييجي,sehen:يشوف,die Schule:المدرسة,die Arbeit:الشغل,das Geld:الفلوس,die Zeit:الوقت,die Stadt:المدينة,und:و,oder:أو,aber:لكن,nicht:مش,was:إيه,wer:مين,wo:فين,wann:إمتى,warum:ليه,wie:إزاي,hier:هنا,dort:هناك,jetzt:دلوقتي,gestern:امبارح,immer:دايماً,nie:أبداً,viel:كتير,wenig:قليل,alt:قديم,neu:جديد,jung:صغير السن,schön:جميل,heiß:سخن,kalt:ساقع,schnell:سريع,langsam:بطيء,vier:أربعة,fünf:خمسة,sechs:ستة,sieben:سبعة,acht:تمانية,neun:تسعة,zehn:عشرة,der Mann:الراجل,die Frau:الست,das Kind:الطفل,die Familie:العيلة,der Mensch:الإنسان,die Welt:العالم,das Jahr:السنة,die Woche:الأسبوع,der Monat:الشهر,die Stunde:الساعة,das Buch:الكتاب,der Tisch:الترابيزة,der Stuhl:الكرسي,die Tür:الباب,das Fenster:الشباك,das Auto:العربية,die Straße:الشارع,sein:يكون,haben:يملك,machen:يعمل,sagen:يقول,geben:يدي,nehmen:ياخد,wissen:يعرف,denken:يفكر,finden:يلاقي,schlafen:ينام;ich möchte:أنا عايز,können:يقدر,müssen:لازم,wollen:يعوز,sollen:المفروض,dürfen:مسموح له,lesen:يقرا,schreiben:يكتب,sprechen:يتكلم,hören:يسمع,lernen:يتعلم,arbeiten:يشتغل,spielen:يلعب,kaufen:يشتري,verkaufen:يبيع,bezahlen:يدفع,kochen:يطبخ,waschen:يغسل,laufen:يجري,fahren:يسوق,fliegen:يطير,schwimmen:يعوم,öffnen:يفتح,schließen:يقفل,beginnen:يبدأ,enden:ينتهي,helfen:يساعد,lieben:يحب,fragen:يسأل,antworten:يرد,verstehen:يفهم,vergessen:ينسى,suchen:يدور,warten:يستنى,bleiben:يفضل,leben:يعيش,wohnen:يسكن,lachen:يضحك,weinen:يعيط,sitzen:يقعد,stehen:يقف,der Kopf:الراس,das Auge:العين,das Ohr:الودن,die Nase:المناخير,der Mund:البق,die Hand:الإيد,der Fuß:القدم,das Herz:القلب,der Körper:الجسم,der Apfel:التفاحة,die Milch:اللبن,der Kaffee:القهوة,der Tee:الشاي,das Fleisch:اللحمة,der Fisch:السمك,der Reis:الرز,das Ei:البيضة,der Käse:الجبنة,das Salz:الملح,der Zucker:السكر,das Gemüse:الخضار,das Obst:الفاكهة,die Sonne:الشمس,der Mond:القمر,der Himmel:السما,das Meer:البحر,der Berg:الجبل,der Baum:الشجرة,die Blume:الوردة,der Hund:الكلب,die Katze:القطة,der Vogel:العصفورة,der Regen:المطر,rot:أحمر,blau:أزرق,grün:أخضر,gelb:أصفر,schwarz:أسود,weiß:أبيض,richtig:صح,falsch:غلط,leicht:سهل,schwer:صعب,teuer:غالي,billig:رخيص,voll:مليان,leer:فاضي,nah:قريب,weit:بعيد,früh:بدري,spät:متأخر,glücklich:مبسوط,traurig:زعلان,müde:تعبان,krank:عيان,stark:قوي,schwach:ضعيف,die Idee:الفكرة,die Frage:السؤال'.split(';');
+W+=',und:و,oder:أو,aber:لكن,nicht:مش,was:إيه,wer:مين,wo:فين,wann:إمتى,warum:ليه,wie:إزاي,sein:يكون,haben:يملك,machen:يعمل,sagen:يقول,wissen:يعرف,wollen:عايز,können:يقدر,müssen:لازم,geben:يدي,nehmen:ياخد,finden:يلاقي,denken:يفكر,sprechen:يتكلم,lesen:يقرا,schreiben:يكتب,schlafen:ينام,arbeiten:يشتغل,lernen:يتعلم,lieben:يحب,kaufen:يشتري,vier:أربعة,fünf:خمسة,sechs:ستة,sieben:سبعة,acht:تمانية,neun:تسعة,zehn:عشرة,gestern:امبارح,jetzt:دلوقتي,hier:هنا,dort:هناك,sehr:جدًا,viel:كتير,wenig:قليل,neu:جديد,alt:قديم,schön:جميل,heiß:سخن,kalt:ساقع,das Buch:الكتاب,das Auto:العربية,das Zimmer:الأوضة,der Mann:الراجل,die Frau:الست,das Kind:الطفل,das Jahr:السنة,die Woche:الأسبوع,das Essen:الأكل,die Frage:السؤال,die Welt:العالم';
+var LN=['الألماني','الإنجليزي','الفرنساوي','الإسباني','الإيطالي','الروسي','الصيني'],LW=[W,'I:أنا,you:أنت,yes:أيوه,no:لا,water:مية,bread:عيش,house:بيت,good:كويس,thanks:شكرًا,today:النهارده','je:أنا,tu:أنت,oui:أيوه,non:لا,eau:مية,pain:عيش,maison:بيت,bon:كويس,merci:شكرًا,bonjour:صباح الخير','yo:أنا,tú:أنت,sí:أيوه,no:لا,agua:مية,pan:عيش,casa:بيت,bueno:كويس,gracias:شكرًا,hola:أهلًا','io:أنا,tu:أنت,sì:أيوه,no:لا,acqua:مية,pane:عيش,casa:بيت,buono:كويس,grazie:شكرًا,ciao:أهلًا','я:أنا,ты:أنت,да:أيوه,нет:لا,вода:مية,хлеб:عيش,дом:بيت,хорошо:كويس,спасибо:شكرًا,привет:أهلًا','我 wǒ:أنا,你 nǐ:أنت,是 shì:يكون,不 bù:لا,水 shuǐ:مية,面包 miànbāo:عيش,家 jiā:بيت,好 hǎo:كويس,谢谢 xièxie:شكرًا,你好 nǐhǎo:أهلًا'];
+function lang(){page('اللغات',LN.map(function(n,i){return btn(n,'levels('+i+')','l')}).join(''),'home()')}
+function levels(i){var h='';for(var n=0;n<10;n++)h+=btn('المستوى '+(n+1)+' ('+list(i,n).length+' / 100)','level('+i+','+n+')','l');page(LN[i],h,'lang()')}
+function list(i,n){return LW[i].split(',').slice(n*100,n*100+100).concat((S.note['w'+i+'-'+n]||'').split('\n')).filter(function(w){return w.indexOf(':')>0})}
+function level(i,n){page(LN[i]+' '+(n+1),'<div class="g">'+list(i,n).map(function(w){var p=w.split(':');return'<button data-a="'+esc(p[0])+'" data-b="'+esc(p[1])+'" onclick="this.textContent=this.textContent==this.dataset.a?this.dataset.b:this.dataset.a">'+esc(p[0])+'</button>'}).join('')+'</div><h3>ضيف كلمات (كل سطر: الكلمة:المعنى)</h3><textarea id="add">'+esc(S.note['w'+i+'-'+n]||'')+'</textarea>'+btn('احفظ الكلمات','addW('+i+','+n+')','b'),'levels('+i+')')}
+function addW(i,n){S.note['w'+i+'-'+n]=$('add').value;save();level(i,n)}
 
-var K=[['Handstand','متوسط','وقوف على الإيدين والجسم مستقيم.','تحمل معصم وكتف، وPlank كويس','Pike hold ← وقوف وبطنك للحيطة ← رفع رجل ← توازن حر'],
-['Muscle-up','متقدم','شد على العقلة وتعدي فوقها وتزق.','عقلة قوية (حوالي 8 أو أكتر) وDips','عقلة لحد الصدر ← Negative muscle-up ← بمساعدة أستك ← كاملة'],
-['Front Lever','متقدم','جسم أفقي تحت العقلة ووشك لفوق.','عقلة وCore قويين','Tuck ← Advanced tuck ← رجل واحدة ← Straddle ← كامل'],
-['Back Lever','متقدم','جسم أفقي ووشك للأرض على العقلة أو الحلق.','مرونة كتف وكوع متعود','German hang ← Tuck ← Straddle ← كامل'],
-['Planche','صعب جداً','جسم أفقي على إيديك بس.','كتف ومعصم أقوياء','Planche lean ← Tuck ← Advanced tuck ← Straddle ← كامل'],
-['Human Flag','صعب جداً','جسم أفقي ماسك في عمود.','كتف وجنب أقوياء','تعليق مائل ← Tuck flag ← Straddle ← كامل'],
-['Victorian Cross','نخبة','ثبات أفقي على الحلق والدراعين جنب الجسم، من أصعب الحركات.','سنين تدريب وإتقان Front Lever وغيره','مع مدرب متخصص بس']];
-function cali(){page('مكتبة الحركات',K.map(function(m,i){return btn(m[0]+' · '+m[1],'move('+i+')','l')}).join(''),'home()')}
-function move(i){var m=K[i];page(m[0],'<div class="c">'+m[2]+'<h3>المطلوب قبلها</h3>'+m[3]+'<h3>التدرج</h3>'+m[4]+'</div><div class="c">سخّن كويس، ولو حسيت بألم في مفصل وقف.</div>','cali()')}
+// الحركة|الصعوبة|المطلوب قبلها|مراحل: اسم=هدف
+var K=`الضغط|مبتدئ|لا يوجد|ضغط على الحيطة=3×15;ضغط على ترابيزة ثابتة=3×12;ضغط على الركب=3×12;ضغط كامل=3×10;ضغط ضيق=3×10
+العقلة|مبتدئ|قبضة وكتف سليم|تعليق=3×30ث;سحب لوح الكتف=3×8;نزول بطيء=4×3 في 5ث;عقلة بأستك=3×6;عقلة كاملة=3×5
+Dips|مبتدئ|10 ضغط|ثبات فوق المتوازي=3×20ث;Dips على كرسي ثابت=3×10;نزول بطيء=4×4;Dips بأستك=3×8;Dips كاملة=3×8
+Handstand|متوسط|15 ضغط ومعصم سليم|Plank=3×45ث;Pike hold=3×30ث;وقوف وبطنك للحيطة=3×30ث;لمس الكتف على الحيطة=3×6;توازن حر=10ث
+Muscle-up|متقدم|10 عقلات و10 Dips|عقلة انفجارية=5×3;عقلة لحد الصدر=4×3;Straight bar dip=3×6;نزول Muscle-up بطيء=4×2;Muscle-up كاملة=3×1
+Front Lever|متقدم|10 عقلات|Tuck=4×15ث;Advanced tuck=4×12ث;رجل واحدة=4×8ث;Straddle=4×6ث;كامل=5ث
+Back Lever|متقدم|مرونة كتف|German hang=3×10ث;Tuck=4×10ث;Advanced tuck=4×10ث;Straddle=4×6ث;كامل=5ث
+Planche|صعب جدًا|20 Dips وHandstand|Planche lean=4×20ث;Tuck=5×10ث;Advanced tuck=5×8ث;Straddle=5×5ث;كامل=3ث
+Human Flag|صعب جدًا|10 عقلات وجنب قوي|تعليق جانبي=4×10ث;Flag رأسي=4×8ث;Tuck flag=4×8ث;Straddle flag=4×5ث;كامل=3ث
+Victorian Cross|نخبة|إتقان Front Lever وسنين على الحلق|Front Lever ثابت=10ث;ثبات الحلق=3×30ث;قوة دراع مستقيمة مع مدرب=حسب المدرب;محاولة بمساعدة=مع مدرب;الحركة=مع مدرب`.split('\n').map(function(l){return l.split('|')});
+/* الوضع: رأس، كتف، كوع، إيد، وسط، ركبة، قدم */
+var FL='M5 92H95',BAR='M20 12H80';
+function path(a){return'M'+a[1]+'L'+a[4]+'M'+a[1]+'L'+a[2]+'L'+a[3]+'M'+a[4]+'L'+a[5]+'L'+a[6]}
+function anim(n,a,b){return'<animate attributeName="'+n+'" dur="2.6s" repeatCount="indefinite" values="'+a+';'+b+';'+a+'"/>'}
+function fig(A,B,gear){var a=A.split(' '),b=B.split(' '),p=a[0].split(','),q=b[0].split(',');return'<svg viewBox="0 0 100 100" style="width:100%;max-height:260px;direction:ltr" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="'+gear+'" stroke="var(--blue)"/><path d="'+path(a)+'">'+anim('d',path(a),path(b))+'</path><circle r="6" cx="'+p[0]+'" cy="'+p[1]+'">'+anim('cx',p[0],q[0])+anim('cy',p[1],q[1])+'</circle></svg>'}
+/* الاسم|وضع1|وضع2|أداة|الأداء|الغلط الشائع */
+var GX=[
+['سكوات','50,18 50,28 58,36 54,28 50,55 51,73 50,92','58,36 52,45 62,52 56,45 38,70 62,72 50,92',FL,'رجلك بعرض كتفك، ارجع بوسطك وانزل وضهرك ثابت، وزق من نص القدم.','الركبة بتدخل لجوه أو الضهر بيتقوس.'],
+['ضغط صدر','18,66 30,70 36,56 34,42 55,72 70,66 74,92','18,66 30,70 42,80 36,64 55,72 70,66 74,92','M20 77H62M28 77V92M55 77V92','ضم لوحين الكتف، انزل لنص الصدر وزق لفوق. خلي حد يأمنك.','رفع الوسط أو خبط البار في الصدر.'],
+['ديدليفت روماني','50,16 50,27 50,40 50,54 50,54 50,73 50,92','76,40 66,42 66,56 66,70 38,54 47,73 50,92',FL,'ارجع بوسطك والركبة مرنة والبار قريب من رجلك.','تقويس الضهر.'],
+['ضغط كتف','50,22 50,32 60,40 57,28 50,58 50,75 50,92','45,22 50,32 52,18 52,4 50,58 50,75 50,92',FL,'شد بطنك وزق فوق راسك على خط مستقيم.','تقويس أسفل الضهر.'],
+['سحب أرضي بكابل','34,30 36,40 48,52 62,58 34,68 56,60 72,76','28,28 30,38 22,56 40,56 34,68 56,60 72,76','M22 72H48M76 66V86','اسحب الكوع لورا ناحية وسطك وافرد صدرك.','المرجحة بالضهر.'],
+['سحب علوي','50,34 50,44 58,30 62,14 50,68 66,70 66,92','50,34 50,44 66,52 62,34 50,68 66,70 66,92','M40 76H60M62 2V14','اسحب البار لأعلى الصدر بالكوع لتحت.','السحب ورا الرقبة.']];
+var KP=[
+['تمرين الضغط','مبتدئ','18,62 28,66 30,79 30,92 55,76 70,83 86,92','18,76 28,80 40,80 30,92 55,84 70,88 86,92',FL,'جسمك خط واحد، وانزل بصدرك.','وسطك بيقع.','ضغط على الحيطة ← على الركبة ← كامل'],
+['العقلة','مبتدئ','50,34 50,44 50,28 50,12 50,66 50,80 50,92','50,8 50,20 64,24 56,12 50,44 50,60 50,74',BAR,'ابدأ بدراع مفرود وشد لحد دقنك فوق البار.','المرجحة ونص المدى.','تعليق ← نزول بطيء ← بأستك ← كاملة'],
+['Dips','50,20 50,30 51,42 52,56 50,56 58,70 48,82','54,36 52,46 38,50 52,56 48,70 58,82 46,90','M40 57H66','انزل لحد الكوع حوالي 90 درجة.','النزول العميق بألم في الكتف.','على كرسي ثابت ← بأستك ← كاملة'],
+['Handstand','متوسط','50,80 50,70 60,66 50,92 50,44 70,50 66,70','50,80 50,68 50,80 50,92 50,40 50,24 50,6',FL,'زق الأرض بكتفك وشد بطنك. اتعلم تنزل بأمان الأول.','الضهر المقوس.','Pike ← على الحيطة ← رفع رجل ← توازن حر'],
+['Muscle-up','متقدم','50,34 50,44 50,28 50,12 52,66 54,80 52,92','56,0 52,8 38,6 48,12 46,32 52,46 50,60',BAR,'سحبة قوية لحد الصدر، لف الرسغ فوق، وزق.','المحاولة من غير قوة كفاية.','عقلة لحد الصدر ← Negative ← بأستك ← كاملة'],
+['Front Lever','متقدم','18,40 28,40 34,28 40,12 52,40 40,30 54,48','14,40 24,40 32,26 40,12 48,40 68,40 88,40',BAR,'دراعك مفرود ولوحين الكتف مشدودين.','وسطك بيقع.','Tuck ← Advanced tuck ← رجل واحدة ← Straddle ← كامل'],
+['Back Lever','متقدم','18,46 28,42 34,28 40,12 52,40 42,54 56,58','14,42 24,40 32,26 40,12 48,40 68,40 88,40',BAR,'وشك للأرض، وابني مرونة الكتف بالراحة.','الاستعجال على الكوع.','German hang ← Tuck ← Straddle ← كامل'],
+['Planche','صعب جدًا','26,50 36,54 40,68 44,82 56,54 44,66 58,74','22,54 32,56 40,68 44,82 56,56 72,56 90,56','M30 82H60','ميل بكتفك قدام إيدك ودراعك مفرود.','تجاهل ألم المعصم.','Lean ← Tuck ← Advanced tuck ← Straddle ← كامل'],
+['Human Flag','صعب جدًا','24,44 34,46 28,36 20,28 54,58 50,74 62,80','24,48 34,50 26,38 18,30 54,50 70,50 88,50','M18 4V96M10 96H30','إيد فوق تشد وإيد تحت تزق.','البدء من غير قوة في الجنب.','تعليق مائل ← Tuck ← Straddle ← كامل'],
+['Victorian Cross','نخبة','22,56 32,56 42,58 50,58 56,56 48,44 62,46','18,56 28,56 40,58 50,58 52,56 72,56 92,56','M50 4V58','على الحلق، دراعك جنب جسمك. مع مدرب متخصص بس.','محاولتها قبل سنين أساس.','Front Lever كامل ← تدريبات متخصصة بأستك']];
+KP.forEach(function(a){if(a.length==7)a.splice(1,0,'')});
+var SAFE='<div class="c">سخّن 10 دقايق، ريّح 1-3 دقايق بين المجموعات، ومتنقلش للمرحلة اللي بعدها غير بأداء نضيف. ألم حاد في مفصل = وقف واكشف.</div>';
+function cali(){page('مكتبة الحركات',SAFE+K.map(function(m,i){return btn(m[0]+' | '+m[1]+'<br><small>'+(+S.note['k'+i]||0)+' من 5</small>','move('+i+')','l')}).join(''),'home()')}
+function move(i){var m=K[i],s=+S.note['k'+i]||0;var a=KP[i];page(m[0],'<div class="c">'+fig(a[2],a[3],a[4])+a[5]+'<br><b>الغلط الشائع:</b> '+a[6]+'</div><p>المطلوب: '+m[2]+'<br>اختار مستواك بالضغط على آخر مرحلة حققتها.</p>'+m[3].split(';').map(function(x,n){var p=x.split('=');return btn((n<s?'✓ ':n==s?'◀ ':'')+p[0]+'<br><small>الهدف: '+p[1]+'</small>','stage('+i+','+(n+1)+')','l '+(n<s?'done':''))}).join('')+btn('ابدأ من الأول','stage('+i+',0)')+SAFE,'cali()')}
+function stage(i,n){S.note['k'+i]=n;save();move(i)}
 
-function gym(){page('متابعة الجيم','<input id="x" placeholder="التمرين"><input id="w" type="number" placeholder="الوزن كجم"><input id="r" type="number" placeholder="العدات">'+btn('سجّل المجموعة','addSet()','b')+'<div class="c">لما توصل لأعلى العدات المستهدفة بأداء سليم، زود الوزن زيادة صغيرة.</div>'+S.gym.slice(-30).reverse().map(function(g){return'<div class="c">'+esc(g.x)+': '+g.w+' كجم × '+g.r+' <small>'+g.d+'</small></div>'}).join(''),'home()')}
+var EX=`صدر|بنش برس=لوح الكتف لورا، ونزل البار لنص الصدر بتحكم;ضغط دمبل مايل=كوع حوالي 45 درجة من الجسم
+ضهر|سحب علوي=اسحب بالكوع لحد أعلى الصدر;تجديف=ضهر مستقيم واسحب ناحية البطن
+رجل|سكوات=رجلك بعرض الكتف، والركبة في اتجاه الصوابع;ديدليفت روماني=ارجع بالحوض لورا والضهر مستقيم;سمانة=مدى كامل ووقفة فوق
+كتف|ضغط كتف=شد البطن ومتقوسش ضهرك;رفرفة جانبي=وزن خفيف لحد مستوى الكتف
+دراع|باي=الكوع ثابت جنبك;تراي كابل=افرد الدراع للآخر
+بطن|Plank=خط مستقيم من الكتف للكعب;رفع رجل=ارفع الحوض من غير مرجحة`.split('\n').map(function(l){return l.split('|')});
+var PR=[['مبتدئ: 3 أيام جسم كامل','يوم A: سكوات 3×10، بنش 3×10، سحب علوي 3×10، Plank 3×30ث\nيوم B: ديدليفت روماني 3×10، ضغط كتف 3×10، تجديف 3×10، رفع رجل 3×10\nبدّل A و B مع يوم راحة بينهم.'],['متوسط: 4 أيام علوي وسفلي','علوي: بنش، تجديف، ضغط كتف، سحب علوي، باي، تراي (3-4×8-12)\nسفلي: سكوات، ديدليفت روماني، سمانة، بطن (3-4×8-12)\nالأسبوع: علوي، سفلي، راحة، علوي، سفلي.'],['متقدم: Push Pull Legs','Push: صدر وكتف وتراي\nPull: ضهر وباي\nLegs: رجل وبطن\nحوالي 10-20 مجموعة للعضلة أسبوعيًا، وأسبوع أخف كل 6-8 أسابيع لو التعب متراكم.']];
+var GK=[['الزيادة التدريجية','لما توصل لأعلى العدات في كل المجموعات، زود الوزن 2.5-5%.'],['المدى الحركي','انزل واطلع بأكبر مدى مريح وتحت السيطرة.'],['الشدة','خلي معظم المجموعات فاضل فيها 1-3 عدات قبل الفشل.'],['الأكل','بروتين تقريبًا 1.6 جم لكل كجم من وزنك يوميًا، وأكل متنوع. لو عندك مرض اسأل دكتور.'],['الريكفري','نوم 7-9 ساعات، والعضلة ترتاح حوالي يومين.']];
+function card(t,x){return'<details class="c"><summary>'+t+'</summary>'+x.replace(/\n/g,'<br>')+'</details>'}
+function gym(){var best={};S.gym.forEach(function(g){var e=Math.round(g.w*(1+g.r/30));if(!best[g.x]||e>best[g.x])best[g.x]=e});
+page('الجيم','<h3>سجّل مجموعة</h3><input id="x" list="exl" placeholder="التمرين"><datalist id="exl">'+EX.map(function(m){return m[1].split(';').map(function(e){return'<option value="'+e.split('=')[0]+'">'}).join('')}).join('')+'</datalist><input id="w" type="number" placeholder="الوزن كجم"><input id="r" type="number" placeholder="العدات">'+btn('سجّل المجموعة','addSet()','b')+
+'<h3>أرقامك القياسية (تقدير أقصى وزن لعدة واحدة)</h3>'+(Object.keys(best).map(function(k){return'<div class="c">'+esc(k)+': '+best[k]+' كجم</div>'}).join('')||'<p>سجّل أول مجموعة.</p>')+
+'<h3>البرامج</h3>'+PR.map(function(p){return card(p[0],p[1])}).join('')+
+'<h3>رسومات التمارين</h3>'+GX.map(function(m){return card(m[0],fig(m[1],m[2],m[3])+m[4]+'<br><b>الغلط الشائع:</b> '+m[5])}).join('')+'<h3>التمارين</h3>'+EX.map(function(m){return card(m[0],m[1].split(';').map(function(e){var p=e.split('=');return p[0]+': '+p[1]}).join('\n'))}).join('')+
+'<h3>الأساسيات</h3>'+GK.map(function(g){return card(g[0],g[1])}).join('')+
+'<h3>آخر تسجيلاتك</h3>'+S.gym.slice(-20).reverse().map(function(g){return'<div class="c">'+esc(g.x)+': '+g.w+' كجم × '+g.r+' <small>'+g.d+'</small></div>'}).join(''),'home()')}
 function addSet(){if(!$('x').value||!$('r').value)return;S.gym.push({x:$('x').value,w:+$('w').value,r:+$('r').value,d:new Date().toLocaleDateString('ar-EG')});save();gym()}
 
-var P={'تمرين':15,'أكل مظبوط':10,'نوم وريكفري':12,'وزن أعلى أو عدة زيادة':20,'صلاة':10,'قداس':20,'كتاب مقدس':10,'درس اتعلمته':10,'وقت مع ناس بتحبهم':10,'وقت هدوء للنفس':10};
+var CAT=[['💪 الجسم',{'تمرين':15,'أكل مظبوط':10,'نوم وريكفري':12,'وزن أعلى أو عدة زيادة':20}],['🕊️ الروح',{'صلاة':10,'قداس':20,'كتاب مقدس':10}],['🫂 النفس',{'وقت مع ناس بتحبهم':10,'وقت هدوء للنفس':10,'كتبت حاسس بإيه':5}],['💼 البزنس',{'خطوة في مشروعك':15,'اتعلمت حاجة في البزنس':10,'سجلت مصاريفك':5}],['🧠 العقل',{'درس اتعلمته':10,'قراية':10,'حل مشكلة':10}],['✨ الشكل',{'نضافة شخصية':5,'عناية بالبشرة والشعر':5,'لبس مرتب':5,'وقفة وقعدة معدولة':5}]];
 function today(){return new Date().toDateString()}
-function life(){var d=S.pts[today()]||{},sum=0,all=0;for(var k in S.pts)for(var a in S.pts[k])all+=P[a]||0;for(var b in d)sum+=P[b]||0;
-page('Life Progression','<div class="c"><b>النهارده: '+sum+' — الإجمالي: '+all+'</b><br><small>النقط بتقيس التزامك، مش قيمتك ولا قربك من ربنا.</small></div>'+Object.keys(P).map(function(a,i){return btn((d[a]?'✓ ':'')+a+' (+'+P[a]+')','tick('+i+')','l '+(d[a]?'done':''))}).join('')+'<h3>رضاك ومزاجك النهارده</h3><textarea id="m">'+esc(S.note[today()]||'')+'</textarea>','home()');$('m').oninput=function(){S.note[today()]=this.value;save()}}
-function tick(i){var a=Object.keys(P)[i],d=S.pts[today()]||(S.pts[today()]={});if(d[a])delete d[a];else d[a]=1;save();life()}
+function score(c,d){var s=0;for(var a in c)if(d&&d[a])s+=c[a];return s}
+function total(c){var s=0;for(var k in S.pts)s+=score(c,S.pts[k]);return s}
+var PLAN=[
+'3 أيام تمرين (زي السبت والاتنين والأربع)، كل تمرين 3×8-12:\nA: سكوات، ضغط صدر، سحب أرضي\nB: ديدليفت روماني، ضغط كتف، سحب علوي\nبدّل بين A و B. بروتين في كل وجبة ونوم 7-9 ساعات. لو عندك إصابة أو مشكلة صحية اسأل دكتور.',
+'أسبوع 1: صلاة باكر ونوم.\nأسبوع 2: ضيف أصحاح يوميًا.\nأسبوع 3: قداس أسبوعي وتأمل.\nأسبوع 4: خدمة صغيرة ومراجعة مع أب اعترافك.',
+'أسبوع 1: اكتب حاسس بإيه.\nأسبوع 2: 20 دقيقة هدوء.\nأسبوع 3: قابل صاحب قريب.\nأسبوع 4: راجع إيه ريحك. ولو الضيق تقيل أو مستمر كلم مختص.',
+'أسبوع 1: سجل مصاريفك.\nأسبوع 2: اختار مشكلة واسأل 5 أشخاص.\nأسبوع 3: اعمل نموذج صغير.\nأسبوع 4: جرب تبيع لأول عميل وراجع.',
+'أسبوع 1: درس يوميًا.\nأسبوع 2: 10 صفحات قراية.\nأسبوع 3: لغز أو مسألة يوميًا.\nأسبوع 4: اشرح لحد اللي اتعلمته.',
+'أسبوع 1: روتين نضافة يومي.\nأسبوع 2: غسول ومرطب وواقي شمس.\nأسبوع 3: رتب دولابك.\nأسبوع 4: انتبه لوقفتك وحلاقتك.'];
+function day(n){var d=new Date();d.setDate(d.getDate()-n);return d.toDateString()}
+function week(c){var s=0;for(var n=0;n<7;n++)s+=score(c,S.pts[day(n)]);return s}
+function goal(i){var c=CAT[i][1],m=0;for(var a in c)m+=c[a];return +S.note['goal'+i]||m*4}
+function chart(c){var v=[],top=1;for(var n=6;n>=0;n--)v.push(score(c,S.pts[day(n)]));v.forEach(function(x){top=Math.max(top,x)});return'<div class="c" style="display:flex;gap:6px;align-items:flex-end;height:120px;direction:ltr">'+v.map(function(x){return'<div style="flex:1;text-align:center"><small>'+x+'</small><div style="height:'+(x/top*60)+'px;background:var(--blue)"></div></div>'}).join('')+'</div><small>آخر 7 أيام، والنهارده آخر عمود على اليمين</small>'}
+function life(){var used=Object.keys(S.pts).length;page('حياتي','<p>النقط بتقيس التزامك، مش قيمتك ولا قربك من ربنا.</p>'+CAT.map(function(c,i){var late=used>2&&![0,1,2].some(function(n){return score(c[1],S.pts[day(n)])});return btn(c[0]+'<br><small>الأسبوع '+week(c[1])+' / '+goal(i)+(late?' | بقاله 3 أيام مستنيك':'')+'</small>','area('+i+')','l '+(week(c[1])>=goal(i)?'done':''))}).join(''),'home()')}
+function area(i){var c=CAT[i][1],d=S.pts[today()]||{},k=today()+i;page(CAT[i][0],'<p>هدف الأسبوع: '+week(c)+' / '+goal(i)+'</p>'+Object.keys(c).map(function(a,j){return btn((d[a]?'✓ ':'')+a+' (+'+c[a]+')','tick('+i+','+j+')','l '+(d[a]?'done':''))}).join('')+chart(c)+'<div class="c"><h3>الخطة</h3>'+PLAN[i].replace(/\n/g,'<br>')+'</div><h3>غيّر هدف الأسبوع</h3><input type="number" id="gl" value="'+goal(i)+'"><h3>ملاحظات النهارده</h3><textarea id="m">'+esc(S.note[k]||'')+'</textarea>','life()');$('gl').onchange=function(){S.note['goal'+i]=this.value;save();area(i)};$('m').oninput=function(){S.note[k]=this.value;save()}}
+function tick(i,j){var a=Object.keys(CAT[i][1])[j],d=S.pts[today()]||(S.pts[today()]={});if(d[a])delete d[a];else d[a]=1;save();area(i)}
 
-var G=[['Power Stone','Physical Dominance','تدرب قوة 3 مرات وسجل تقدمك'],['Mind Stone','Mental Mastery','25 دقيقة تركيز من غير موبايل'],['Soul Stone','Spiritual Mastery','صلاة وتأمل بانتظام'],['Time Stone','Temporal Mastery','خطط يومك وراجعه'],['Space Stone','Speed','تمارين سرعة ورشاقة بعد تسخين'],['Reality Stone','Physics','افهم قانون فيزيائي وطبقه على موقف'],['Magic','Illusionism','اتعلم خدعة ورق وقدمها'],['Chakra','Mind Battery','اعرف إيه بيشحن طاقتك وإيه بيفضيها'],['Angel','Holiness','عمل خير في الخفا'],['Matter Manipulation','Chemistry','افهم تفاعل بيحصل في مطبخك'],['Cosmic Energy Manipulation','Emotional Control','سمّي شعورك وخد نفس قبل ما ترد'],['Powerful','Human Excellence','اختار أضعف مهارة وطورها أسبوع'],['Multiverse Ruler','Worldbuilding & Sovereignty','ابني عالم خيالي بقوانينه، وتحكم في قراراتك']];
-var ST=['Identity','Foundation','Development','Mastery','Evolution'];
-function gold(){page('GOLD',G.map(function(g,i){return btn((i+1)+'. '+g[0]+'<br><small>'+g[1]+' · '+ST[S.note['g'+i]||0]+'</small>','entity('+i+')','l done')}).join(''),'home()')}
-function entity(i){var g=G[i],s=S.note['g'+i]||0;page(g[0],'<div class="c"><h3>الهوية</h3>'+g[1]+'<h3>تطويرك</h3>'+g[2]+'<h3>مرحلتك</h3>'+ST[s]+' ('+(s+1)+' من 5)</div>'+btn(s<4?'انقل للمرحلة التالية':'ابدأ من الأول','up('+i+')','b'),'gold()')}
-function up(i){S.note['g'+i]=((S.note['g'+i]||0)+1)%5;save();entity(i)}
+var ST=['Identity','Foundation','Development','Mastery','Evolution'],NEED=[0,100,300,600,1000];
+// الاسم|المجال|قسم حياتي|5 مراحل، كل مرحلة مهمتين
+var G=`Power Stone|Physical Dominance|0|اكتب هدف قوتك;سجل قياساتك الأولى/اتعلم السكوات والضغط والسحب بأداء سليم;التزم أسبوعين/زود وزن أو عدات تدريجيًا;نظم أكلك ونومك/التزم 3 شهور;حسن رقمين قياسيين/صمم خطتك بنفسك;ساعد مبتدئ
+Mind Stone|Mental Mastery|4|حدد 3 حاجات عايز تفهمها;اقيس مدة تركيزك/ركز 25 دقيقة يوميًا لأسبوع;اتعلم الاستدعاء من الذاكرة/حل 20 مسألة منطق;لخص كتاب/علم موضوع صعب لحد;اكتب حجة وانقدها/ابني نظام تعلم خاص بيك;خلص مشروع بحث صغير
+Soul Stone|Spiritual Mastery|1|اكتب ليه عايز تقرب;حدد ميعاد صلاة ثابت/اقرا إنجيل مرقس;داوم على القداس/تأمل يوميًا في آية;اتكلم مع أب اعترافك عن قانون روحي/اخدم خدمة صغيرة;سامح حد/التزم بقانونك 6 شهور;ساعد غيرك يبدأ
+Time Stone|Temporal Mastery|3|سجل يومك 3 أيام;حدد أكبر مضيع وقت/اعمل 3 أولويات يومية;صحى ونام في مواعيد ثابتة/خطط أسبوعك;راجع كل جمعة/خلص هدف شهري;قول لأ لحاجة مش مهمة/خطط 3 شهور;نفذ مشروع في ميعاده
+Space Stone|Speed|0|اقيس زمن 30 متر بعد تسخين;حدد هدفك/اتعلم تكنيك الجري;اتمرن مرتين أسبوعيًا/سرعات قصيرة براحة كاملة;تمارين رشاقة/حسن زمنك الأول;خليك ملتزم شهرين/صمم برنامج سرعة;علم حد التسخين الصح
+Reality Stone|Physics|4|اكتب 5 أسئلة عن الكون;اتعلم الوحدات والقياس/افهم قوانين نيوتن;احسب السرعة والعجلة في مثال/افهم الطاقة والشغل;افهم الكهربا البسيطة/اعمل تجربة آمنة وسجلها;اشرح النسبية ببساطة/حل 30 مسألة;فسر ظاهرة من حياتك بالكامل
+Magic|Illusionism|5|اتفرج على خدعة وفكر في سر تأثيرها;اعرف يعني إيه تشتيت الانتباه/اتقن خدعة بالعملة;اتدرب قدام المراية/اتقن خدعتين ورق;قدم قدام صاحبك/اشتغل على وقفتك وكلامك;اعمل عرض 5 دقايق/ألف حكاية للخدعة;ابتكر خدعة من عندك
+Chakra|Mind Battery|2|اكتب إيه بيشحنك وإيه بيفضيك;اقيس طاقتك 3 أيام/ثبت ميعاد نوم;قلل الموبايل قبل النوم/خد راحات قصيرة;خصص نص يوم راحة/اتمشى 3 مرات أسبوعيًا;نظم شغلك حسب طاقتك/حط حدود واضحة;اعمل روتين شحن خاص بيك
+Angel|Holiness|1|اختار فضيلة تنميها;اكتب مثال ليها/اعمل خير في الخفا;امتنع عن نم الناس أسبوع/اعتذر لحد ظلمته;ساعد محتاج/اصبر على حد صعب;خليها عادة شهرين/اخدم بانتظام;كن قدوة من غير ما تتكلم
+Matter Manipulation|Chemistry|4|لاحظ 5 تغيرات في المطبخ;افهم الذرة والعنصر/اقرا الجدول الدوري;افرق بين التغير الفيزيائي والكيميائي/افهم الروابط;وازن 10 معادلات/افهم الأحماض والقواعد;اتعلم قواعد الأمان/متخلطش منظفات أبدًا واعرف ليه;اشرح تفاعل من حياتك
+Cosmic Energy Manipulation|Emotional Control|2|سمي مشاعرك 3 أيام;حدد اللي بيعصبك/خد نفس قبل الرد;استخدم رسالة أنا/اكتب موقف وبدائل رد فعلك;اسمع نقد من غير دفاع/هدي خلاف;اطلب مساعدة لما تحتاج/حافظ على حدودك بهدوء;ساند صاحب متضايق
+Powerful|Human Excellence|-1|اكتب نقط قوتك وضعفك;اختار 3 مهارات/طور أضعف واحدة أسبوعين;وازن بين الأقسام الستة/خلص مشروع;اطلب رأي 3 أشخاص/علم مهارة;راجع سنتك/حط هدف أكبر;ساعد حد يتقدم
+Multiverse Ruler|Worldbuilding & Sovereignty|3|تخيل عالمك في صفحة;ارسم خريطته/حدد قوانينه;ابني تاريخه/اعمل اقتصاده;اكتب 3 شخصيات/اكتب قصة فيه;وثقه في ملف/ادير مشروع حقيقي بنفس النظام;شارك عالمك مع حد`.split('\n').map(function(l){return l.split('|')});
+function gs(i){return +S.note['g'+i]||0}
+function pts(c){return c<0?Math.round(CAT.reduce(function(s,x){return s+total(x[1])},0)/6):total(CAT[c][1])}
+function gold(){var n=G.reduce(function(s,g,i){return s+gs(i)},0);page('GOLD','<p>مراحل مكتملة: '+n+' من 65</p>'+G.map(function(g,i){return btn((i+1)+'. '+g[0]+'<br><small>'+g[1]+' | '+(gs(i)>4?'مكتمل':ST[gs(i)])+'</small>','entity('+i+')','l '+(gs(i)>4?'done':''))}).join(''),'home()')}
+function entity(i){var g=G[i],s=gs(i),c=+g[2],stages=g[3].split('/'),have=pts(c),src=c<0?'متوسط الأقسام كلها':CAT[c][0];
+var h='<p>'+g[1]+'<br>بيتغذى من: '+src+' ('+have+' نقطة)</p>';
+stages.forEach(function(t,n){var open=n<=s&&have>=NEED[n]||n<s;h+='<div class="c"><b>'+(n+1)+'. '+ST[n]+(n<s?' ✓':'')+'</b>';
+if(open)h+=t.split(';').map(function(x,j){var k='t'+i+'-'+n+'-'+j;return btn((S.done[k]?'✓ ':'')+x,'task('+i+','+n+','+j+')','l '+(S.done[k]?'done':''))}).join('');
+else h+='<br><small>مقفولة: محتاجة '+NEED[n]+' نقطة'+(n>s?' وإنهاء اللي قبلها':'')+'</small>';h+='</div>'});
+page(g[0],h,'gold()')}
+function task(i,n,j){var k='t'+i+'-'+n+'-'+j;if(n<gs(i))return;S.done[k]=S.done[k]?0:1;if(S.done['t'+i+'-'+n+'-0']&&S.done['t'+i+'-'+n+'-1'])S.note['g'+i]=n+1;save();var y=scrollY;entity(i);scrollTo(0,y)}
 
 function backup(){page('نسخة احتياطية','<p>انسخ النص ده واحفظه. عشان ترجع تقدمك الزقه هنا ودوس استرجاع.</p><textarea id="bk" class="code">'+esc(JSON.stringify(S))+'</textarea>'+btn('استرجاع','restore()','b'),'home()')}
 function restore(){try{var o=JSON.parse($('bk').value);if(!o.done||!o.gym)throw 0;S=o;save();home()}catch(e){alert('النص ده مش نسخة سليمة')}}
